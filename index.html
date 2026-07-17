@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<!-- saved from url=(0157)https://3307474851966636433.playables.usercontent.goog/v/assets/index.html#flags=%7B%22enableServiceWorker%22%3Afalse%7D&origin=https%3A%2F%2Fwww.youtube.com -->
+<html lang="en-us" style="overscroll-behavior: none;"><script src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/content/location/location.js" id="eppiocemhmnlbhjplcgkofciiegomcon"></script><script src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/libs/extend-native-history-api.js"></script><script src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/libs/requests.js"></script><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+  <title>YT Game Wrapper WebGL Template</title>
+  <link rel="stylesheet" href="./YT Game Wrapper WebGL Template_files/style.css" nonce="">
+  <script src="./YT Game Wrapper WebGL Template_files/v1" nonce="">// Load YT Game API code</script><script bis_use="true" type="text/javascript" charset="utf-8" nonce="" data-dynamic-id="94da86b5-976b-4378-b735-31cdb173e66f" src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/executors/200.js"></script><script bis_use="true" type="text/javascript" charset="utf-8" nonce="" data-dynamic-id="94da86b5-976b-4378-b735-31cdb173e66f" src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/executors/101.js"></script>
+  <link rel="shortcut icon" href="https://3307474851966636433.playables.usercontent.goog/v/assets/icon.png">
+</head>
+
+<body __processed_b6890b0a-1d68-44e3-9a09-edeaed4e8d43__="true" bis_register="W3sibWFzdGVyIjp0cnVlLCJleHRlbnNpb25JZCI6ImVwcGlvY2VtaG1ubGJoanBsY2drb2ZjaWllZ29tY29uIiwiYWRibG9ja2VyU3RhdHVzIjp7IkRJU1BMQVkiOiJlbmFibGVkIiwiRkFDRUJPT0siOiJlbmFibGVkIiwiVFdJVFRFUiI6ImVuYWJsZWQiLCJSRURESVQiOiJlbmFibGVkIiwiUElOVEVSRVNUIjoiZW5hYmxlZCIsIklOU1RBR1JBTSI6ImVuYWJsZWQiLCJUSUtUT0siOiJlbmFibGVkIiwiTElOS0VESU4iOiJlbmFibGVkIiwiQ09ORklHIjoiZGlzYWJsZWQifSwidmVyc2lvbiI6IjIuMS4yIiwic2NvcmUiOjIwMTAyMH1d" style="touch-action: none; overscroll-behavior: none; user-select: none;">
+  <div id="unity-container" class="unity-desktop" bis_skin_checked="1">
+    <canvas id="unity-canvas" width="1920" height="912" tabindex="-1" style="width: 100%; height: 100%; cursor: default;"></canvas>
+    <div id="unity-loading-bar" bis_skin_checked="1" style="display: none;">
+      <div id="unity-logo" bis_skin_checked="1"></div>
+      <div id="unity-progress-bar-empty" bis_skin_checked="1">
+        <div id="unity-progress-bar-full" bis_skin_checked="1" style="width: 100%;"></div>
+      </div>
+    </div>
+    <div id="unity-warning" bis_skin_checked="1"> </div>
+  </div>
+
+  <script src="./YT Game Wrapper WebGL Template_files/unarchiver.min.js.download" nonce="">// used for decompression if zip files are used</script>
+  <script nonce=""> // Logic for Unity contianer
+    var container = document.querySelector("#unity-container");
+    var canvas = document.querySelector("#unity-canvas");
+    var loadingBar = document.querySelector("#unity-loading-bar");
+    var progressBarFull = document.querySelector("#unity-progress-bar-full");
+    var fullscreenButton = document.querySelector("#unity-fullscreen-button");
+    var fullscreenOverlayButton = document.querySelector("#unity-overlay-fullscreen-button");
+    var quitcanvas = document.querySelector("#quit-canvas");
+    var warningBanner = document.querySelector("#unity-warning");
+
+    // For YT it is strongly encouraged that all warnings / errors show in
+    // console and banners should be in game as needed to not confuse users.
+    // 
+    // If needed please uncomment section below to show a temporary message 
+    // banner/ribbon for a few seconds, or a permanent error message on top 
+    // of the canvas if type=='error'.
+    function unityShowBanner(msg, type) {
+    }
+
+    var buildUrl = "Build";
+    var loaderUrl = buildUrl + "/MMM-build2.loader.js";
+    var config = {
+      dataUrl: buildUrl + "/MMM-build2.data.unityweb",
+      frameworkUrl: buildUrl + "/MMM-build2.framework.js.unityweb",
+        codeUrl: buildUrl + "/MMM-build2.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Kiseki Games",
+      productName: "My Mini Mart",
+      productVersion: "1.18.41",
+      showBanner: unityShowBanner,
+    };
+
+    // By default, Unity keeps WebGL canvas render target size matched with
+    // the DOM size of the canvas element (scaled by window.devicePixelRatio)
+    // Set this to false if you want to decouple this synchronization from
+    // happening inside the engine, and you would instead like to size up
+    // the canvas DOM size and WebGL render target sizes yourself.
+    // config.matchWebGLToCanvasSize = false;
+
+    if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+      // Mobile device style: fill the whole browser client area with the game canvas:
+
+      var meta = document.createElement('meta');
+      meta.name = 'viewport';
+      meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+      document.getElementsByTagName('head')[0].appendChild(meta);
+      container.className = "unity-mobile";
+      canvas.className = "unity-mobile";
+
+      // To lower canvas resolution on mobile devices to gain some
+      // performance, uncomment the following line:
+      // config.devicePixelRatio = 1;
+
+    } else {
+      // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
+    }
+
+    loadingBar.style.display = "block";
+
+    // loadResources is only used if you need load Zipped files for .wasm, .js, or .data and need 
+    // them to be decompressed. If the file is not zipped we bypass decompression step automatically,
+    // however its best to not trigger this if you dont used compression. 
+    // NOTE: GZip does not work ATM.  If this is needed Unarchiver will need to be updated.
+    loadResources = (callback) => {
+      const subZipStr = '.zip';
+      const subWASMStr = '.wasm';
+      const subJSStr = '.js';
+
+      var codeUrl = config.codeUrl;
+      var shouldDecompress = true;
+
+      // check if .zip already exists in the URL, if it doesnt check if a .zip file exists
+      if (!codeUrl.includes(subZipStr)) {
+        if (UrlExists(codeUrl + subZipStr)) {
+          codeUrl = codeUrl + subZipStr;
+        } else {
+          shouldDecompress = false;
+        }
+      }
+
+      // decompress if using a zip file, otherwise just load regular wasm file
+      if (shouldDecompress) {
+        // Decompress the file based on the type, WASM, JS, etc.
+        // if you need more types please add a const above and modify the type logic below.
+        var blobType = 'application/octet-stream';
+        if (codeUrl.includes(subWASMStr)){
+          blobType = 'application/wasm';
+        } else if (codeUrl.includes(subJSStr)){
+          blobType = 'text/javascript';
+        }
+
+        DecompressFile(codeUrl, blobType, (file) => {
+          config.codeUrl = file;
+          //callback();
+        });
+
+        codeUrl = config.dataUrl
+        blobType = 'application/data';
+        
+        
+        DecompressFile(codeUrl, blobType, (file) => {
+          config.dataUrl = file;
+          callback();
+        });
+      } else {
+        callback();
+      }
+    }
+
+    // Fetch/Load a file then call our callback 
+    loadZipData = (url, callback) => {
+      fetch(url)
+        .then(response => response.blob())
+        .then(blob => {
+          callback(blob);
+        });
+    }
+
+    // Check if URL / File exists
+    function UrlExists(urlToCheck)
+    {
+        var httpReq = new XMLHttpRequest();
+        httpReq.open('HEAD', urlToCheck, false);
+        httpReq.send();
+        return httpReq.status!=404;
+    }
+
+    // decompress files and call callback
+    // TODO: test and potentially switch to Compression Streams API
+    function DecompressFile(file, blobMimeType, callback) {
+      let decompressedFile;
+
+      loadZipData(file, (f) => {
+        Unarchiver.open(f).then(async function (archive) {
+          for (let entry of archive.entries) {
+            if (entry.is_file) {
+              let entryRead = await entry.read();
+              let entryData = await entryRead.arrayBuffer();
+              let dataBlob = new Blob([new Uint8Array(entryData)], { type: blobMimeType });
+              decompressedFile = window.URL.createObjectURL(dataBlob);
+            }
+          }
+          callback(decompressedFile);
+        });
+      });
+    }
+
+    var unityGameInstance = null;
+    // Setup the Unity section once zip file is downloaded and decompressed
+    function InitUnitySection() {
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          progressBarFull.style.width = 100 * progress + "%";
+          }).then((unityInstance) => {
+            unityGameInstance = unityInstance;
+            loadingBar.style.display = "none";
+          }).catch((message) => {
+            console.error(message);
+          });
+      };
+
+      document.body.appendChild(script);
+    }
+
+    // Path 1: Use this path if no decompression of your .wasm, .data, .js files are needed
+    loadResources(InitUnitySection);
+
+    // Path 2: Use this path to Load resources (.wasm, .data, .js) that are Zipped and need to be decompressed
+    // if you dont use compresseion its best to comment out Path 1 and uncomment Path 2.
+    // loadResources(InitUnitySection);  // Uncomment this line to start Unity by loading zipped files
+
+  // window.onfocus = function() {
+  //   unityGameInstance.SendMessage("DeleteData", "SaveData");
+  // };
+  window.onblur = function() {
+    unityGameInstance.SendMessage("DeleteData", "SaveData");
+  };
+  window.ontouchcancel = function() {
+    unityGameInstance.SendMessage("DeleteData", "SaveData");
+  };
+
+  window.ontouchleave = function() {
+    unityGameInstance.SendMessage("DeleteData", "SaveData");
+  };
+  
+  window.BeforeUnloadEvent = function (){
+    unityGameInstance.SendMessage("DeleteData", "SaveData");
+    wait(1000);
+  }
+  
+  
+  </script><script src="./YT Game Wrapper WebGL Template_files/MMM-build2.loader.js.download"></script>
+
+
+<script src="blob:https://3307474851966636433.playables.usercontent.goog/950baf01-f677-4629-8cc2-978c4ae4525b"></script></body></html>
